@@ -1,0 +1,16 @@
+# Ductus の設定（このファイルを -c config= で指定してデプロイする）
+# 参考: https://github.com/furuya02/dynamodb-timeseries-api/blob/v0.1.0/docs/ja/02-datasets.md
+datasets:
+  equipment:
+    description: Equipment status per minute (press / molding / machining)
+    table: grafana-state-timeline-ductus-dynamodb-equipment
+    partitionKey: { name: equipmentId }
+    sortKey: { name: ts, format: epoch_ms }
+    keys: { values: [press-01, molding-01, machining-01] }
+    fields:
+      - { name: status, type: string }               # RUN / IDLE / SETUP / ALARM
+      - { name: door, type: boolean }                # 安全扉が開いているか
+      - { name: meta.fw, type: string }              # ネストした属性。列名は meta_fw
+      - { name: meta, type: json, alias: meta_json } # Map 全体を JSON 文字列で
+    limits:
+      maxRange: 31d

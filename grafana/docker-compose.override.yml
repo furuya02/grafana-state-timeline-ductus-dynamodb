@@ -1,0 +1,12 @@
+# Ductus の grafana/docker-compose.yml に重ねて使う（Ductus のファイルは変えない）
+#   docker compose -f grafana/docker-compose.yml -f ../grafana-state-timeline-ductus-dynamodb/grafana/docker-compose.override.yml up -d
+# 相対パスは、最初に指定したファイル（Ductus の grafana/）からの位置になる。2 つのリポジトリを同じディレクトリに置く前提
+services:
+  grafana:
+    environment:
+      # Ductus の API キー（-c auth=apiKey）
+      TSAPI_API_KEY: ${TSAPI_API_KEY:?TSAPI_API_KEY is not set}
+    volumes:
+      # Ductus のサンプルのダッシュボードとアラート（room_temp 用）の代わりに、このリポジトリのものを読み込む
+      - ../../grafana-state-timeline-ductus-dynamodb/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ../../grafana-state-timeline-ductus-dynamodb/grafana/alerting:/etc/grafana/provisioning/alerting:ro
